@@ -12,6 +12,9 @@ jobs:
       - name: Baixar o código do repositório
         uses: actions/checkout@v4
 
+      - name: Extrair o projeto (livestream-app.zip)
+        run: Expand-Archive -Path livestream-app.zip -DestinationPath . -Force
+
       - name: Instalar o Rust
         uses: dtolnay/rust-toolchain@stable
 
@@ -25,6 +28,7 @@ jobs:
         run: echo "FFMPEG_DIR=$PWD\vcpkg\installed\x64-windows" >> $env:GITHUB_ENV
 
       - name: Compilar o projeto (release)
+        working-directory: livestream-app
         run: cargo build --release --workspace
 
       - name: Empacotar os executáveis gerados
@@ -32,7 +36,7 @@ jobs:
         with:
           name: livestream-app-windows
           path: |
-            target/release/livestream-app.exe
-            target/release/test_encode.exe
-            target/release/test_capture.exe
+            livestream-app/target/release/livestream-app.exe
+            livestream-app/target/release/test_encode.exe
+            livestream-app/target/release/test_capture.exe
           if-no-files-found: warn
