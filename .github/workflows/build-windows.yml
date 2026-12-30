@@ -1,0 +1,38 @@
+name: Build Windows executable
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Baixar o código do repositório
+        uses: actions/checkout@v4
+
+      - name: Instalar o Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Instalar o FFmpeg via vcpkg
+        run: |
+          git clone https://github.com/microsoft/vcpkg
+          .\vcpkg\bootstrap-vcpkg.bat
+          .\vcpkg\vcpkg install ffmpeg:x64-windows
+
+      - name: Configurar o caminho do FFmpeg para o build
+        run: echo "FFMPEG_DIR=$PWD\vcpkg\installed\x64-windows" >> $env:GITHUB_ENV
+
+      - name: Compilar o projeto (release)
+        run: cargo build --release --workspace
+
+      - name: Empacotar os executáveis gerados
+        uses: actions/upload-artifact@v4
+        with:
+          name: livestream-app-windows
+          path: |
+            target/release/livestream-app.exe
+            target/release/test_encode.exe
+            target/release/test_capture.exe
+          if-no-files-found: warn
